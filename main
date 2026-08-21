@@ -1,0 +1,26 @@
+#!/usr/bin/env bash
+
+name="main"
+
+if [[ $# -ne 1 ]]; then
+    echo "Usage: $name {status|version|help}" >&2
+    exit 1
+fi
+
+command=$1
+case "$command" in
+    status)
+        echo "Currently inactive"
+        ;;
+    version)
+        echo "Version 0.0.1"
+        ;;
+    help)
+        echo "Currently supported commands are: 'status', 'version', 'help'"
+        ;;
+    *)
+        echo "Invalid command: $command" >&2
+        echo "Run '$name help' for usage information." >&2
+        exit 1
+        ;;
+esac
