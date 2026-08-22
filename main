@@ -1,29 +1,62 @@
 #!/usr/bin/env bash
 
-name="main"
+name=$(basename "$0")
+
+timestamp() {
+    date -u '+%Y-%m-%dT%H:%M:%SZ'
+}
+
+log_info() {
+    if [[ $# -eq 0 ]]; then
+        printf 'log_info: message required\n' >&2
+        return 1
+    fi
+    printf '%s [INFO] %s\n' "$(timestamp)" "$*"
+}
+
+log_warning() {
+    if [[ $# -eq 0 ]]; then
+        printf 'log_warning: message required\n' >&2
+        return 1
+    fi
+    printf '%s [WARN] %s\n' "$(timestamp)" "$*" >&2
+}
+
+log_error() {
+    if [[ $# -eq 0 ]]; then
+        printf 'log_error: message required\n' >&2
+        return 1
+    fi
+    printf '%s [ERROR] %s\n' "$(timestamp)" "$*" >&2
+}
 
 if [[ $# -ne 1 ]]; then
-    echo "Usage: $name {status|version|help}" >&2
+    printf 'Usage: %s {status|version|run|help}\n' "$name" >&2
     exit 1
 fi
 
 command=$1
 case "$command" in
     status)
-        echo "Currently inactive"
+        printf 'Currently inactive\n'
         exit 0
         ;;
     version)
-        echo "Version 0.0.1"
+        printf 'Version 0.0.1\n'
         exit 0
         ;;
+    run)
+        log_info 'Placeholder information'
+        log_warning 'Placeholder warning'
+        log_error 'Placeholder error'
+        ;;
     help)
-        echo "Currently supported commands are: 'status', 'version', 'help'"
+        printf "Currently supported commands are: 'status', 'version', 'run', 'help'\n"
         exit 0
         ;;
     *)
-        echo "Invalid command: $command" >&2
-        echo "Run '$name help' for usage information." >&2
+        printf 'Invalid command: %s\n' "$command" >&2
+        printf "Run '%s help' for usage information.\n" "$name" >&2
         exit 1
         ;;
 esac
