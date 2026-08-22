@@ -11,12 +11,15 @@ command=$1
 case "$command" in
     status)
         echo "Currently inactive"
+        exit 0
         ;;
     version)
         echo "Version 0.0.1"
+        exit 0
         ;;
     help)
         echo "Currently supported commands are: 'status', 'version', 'help'"
+        exit 0
         ;;
     *)
         echo "Invalid command: $command" >&2
