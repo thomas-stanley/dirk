@@ -35,10 +35,14 @@ if [[ $# -ne 1 ]]; then
     exit 1
 fi
 
-command=$1
-case "$command" in
+subcommand=$1
+case "$subcommand" in
     status)
-        printf 'Currently inactive\n'
+        printf 'Hostname: %s\n' "$(hostname)"
+        printf 'Kernel: %s\n' "$(uname -s)"
+        printf 'Architecture: %s\n' "$(uname -m)"
+        printf 'Uptime: %s\n' "$(uptime -p)"
+        printf 'Users: %s\n' "$(who -q)"
         exit 0
         ;;
     version)
@@ -55,7 +59,7 @@ case "$command" in
         exit 0
         ;;
     *)
-        printf 'Invalid command: %s\n' "$command" >&2
+        printf 'Invalid command: %s\n' "$subcommand" >&2
         printf "Run '%s help' for usage information.\n" "$name" >&2
         exit 1
         ;;
