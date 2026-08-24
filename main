@@ -31,7 +31,7 @@ log_error() {
 }
 
 if [[ $# -ne 1 ]]; then
-    printf 'Usage: %s {status|version|run|help}\n' "$name" >&2
+    printf 'Usage: %s {status|metrics|version|run|help}\n' "$name" >&2
     exit 1
 fi
 
@@ -45,6 +45,27 @@ case "$subcommand" in
         printf 'Users: %s\n' "$(who -q)"
         exit 0
         ;;
+    metrics)
+        read -r load_1 load_5 load_15 process_counts _ < /proc/loadavg
+        printf 'Load Average:\n'
+        printf '  1 min: %s\n' "$load_1"
+        printf '  5 min: %s\n' "$load_5"
+        printf '  15 min: %s\n' "$load_15"
+        mem_total=$(awk '$1 == "MemTotal:" {print $2}' /proc/meminfo)
+        mem_available=$(awk '$1 == "MemAvailable:" {print $2}' /proc/meminfo)
+        printf 'Memory:\n'
+        printf '  Total: %s kB\n' "$mem_total"
+        printf '  Available: %s kB\n' "$mem_available"
+        read -r uptime _ < /proc/uptime
+        printf 'Uptime:\n'
+        printf '  %s seconds\n' "$uptime"
+        running="${process_counts%/*}"
+        total="${process_counts#*/}"
+        printf 'Processes:\n'
+        printf '  Running: %s\n' "$running"
+        printf '  Total: %s\n' "$total"
+        exit 0
+        ;;
     version)
         printf 'Version 0.0.1\n'
         exit 0
@@ -55,7 +76,7 @@ case "$subcommand" in
         log_error 'Placeholder error'
         ;;
     help)
-        printf "Currently supported commands are: 'status', 'version', 'run', 'help'\n"
+        printf "Currently supported commands are: 'status', 'metrics', 'version', 'run', 'help'\n"
         exit 0
         ;;
     *)
