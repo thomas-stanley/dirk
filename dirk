@@ -51,11 +51,15 @@ case "$subcommand" in
         printf '  1 min: %s\n' "$load_1"
         printf '  5 min: %s\n' "$load_5"
         printf '  15 min: %s\n' "$load_15"
-        mem_total=$(awk '$1 == "MemTotal:" {print $2}' /proc/meminfo)
-        mem_available=$(awk '$1 == "MemAvailable:" {print $2}' /proc/meminfo)
+        mem_total=$(awk '$1 == "MemTotal:" {printf "%.2f", $2 / 1048576}' /proc/meminfo)
+        mem_available=$(awk '$1 == "MemAvailable:" {printf "%.2f",  $2 / 1048576}' /proc/meminfo)
+        mem_used=$(echo "$mem_total - $mem_available" | bc)
+        usage=$(echo "scale=2; 100 * $mem_used / $mem_total" | bc)
         printf 'Memory:\n'
-        printf '  Total: %s kB\n' "$mem_total"
-        printf '  Available: %s kB\n' "$mem_available"
+        printf '  Total: %s GiB\n' "$mem_total"
+        printf '  Used: %s GiB\n' "$mem_used"
+        printf '  Available: %s GiB\n' "$mem_available"
+        printf '  Usage: %s%%\n' "$usage"
         read -r uptime _ < /proc/uptime
         printf 'Uptime:\n'
         printf '  %s seconds\n' "$uptime"
