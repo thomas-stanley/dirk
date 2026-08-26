@@ -46,11 +46,11 @@ case "$subcommand" in
         exit 0
         ;;
     metrics)
-        read -r load_1 load_5 load_15 process_counts _ < /proc/loadavg
+        read -r load_1min load_5min load_15min process_counts _ < /proc/loadavg
         printf 'Load Average:\n'
-        printf '  1 min: %s\n' "$load_1"
-        printf '  5 min: %s\n' "$load_5"
-        printf '  15 min: %s\n' "$load_15"
+        printf '  1 min: %s\n' "$load_1min"
+        printf '  5 min: %s\n' "$load_5min"
+        printf '  15 min: %s\n' "$load_15min"
         mem_total=$(awk '$1 == "MemTotal:" {print $2 / 1048576}' /proc/meminfo)
         mem_available=$(awk '$1 == "MemAvailable:" {print $2 / 1048576}' /proc/meminfo)
         mem_used=$(awk -v total="$mem_total" -v available="$mem_available" 'BEGIN {print total - available}')
