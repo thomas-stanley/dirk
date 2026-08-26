@@ -48,9 +48,11 @@ case "$subcommand" in
     metrics)
         read -r load_1min load_5min load_15min process_counts _ < /proc/loadavg
         printf 'Load Average:\n'
-        printf '  1 min: %s\n' "$load_1min"
-        printf '  5 min: %s\n' "$load_5min"
-        printf '  15 min: %s\n' "$load_15min"
+        fmt='  %-10s %-10s\n'
+        printf "$fmt" 'Interval' 'Load' 
+        printf "$fmt" '1 min' "$load_1min"
+        printf "$fmt" '5 min' "$load_5min"
+        printf "$fmt" '15 min' "$load_15min"
 
         mem_total=$(awk '$1 == "MemTotal:" {print $2 / 1048576}' /proc/meminfo)
         mem_available=$(awk '$1 == "MemAvailable:" {print $2 / 1048576}' /proc/meminfo)
@@ -73,10 +75,11 @@ case "$subcommand" in
         printf '  Total: %s\n' "$total"
 
         printf 'Filesystem:\n'
-        printf 'Filesystem\tSize\tUsed\tAvail\tUse%%\tStatus\n'
+        fmt='  %-15s %-10s %-10s %-10s %-10s %-10s\n'
+        printf "$fmt" 'Filesystem' 'Size' 'Used' 'Avail' 'Use%' 'Status'
         while read -r filesystem type size used avail percent mounted; do
             if [[ "$type" == 'ext4' || "$type" == 'xfs' || "$type" == 'btrfs' ]] then
-                printf '%s\t%s\t%s\t%s\t%s\t%s\n' "$mounted" "$size" "$used" "$avail" "$percent" 
+                printf "$fmt" "$mounted" "$size" "$used" "$avail" "$percent" 
             fi
         done < <(df -hT | tail -n +2)
 
