@@ -59,20 +59,22 @@ case "$subcommand" in
         mem_used=$(awk -v total="$mem_total" -v available="$mem_available" 'BEGIN {print total - available}')
         usage=$(awk -v used="$mem_used" -v total="$mem_total" 'BEGIN {print 100 * used / total}')
         printf 'Memory:\n'
-        printf '  Total: %.2f GiB\n' "$mem_total"
-        printf '  Used: %.2f GiB\n' "$mem_used"
-        printf '  Available: %.2f GiB\n' "$mem_available"
-        printf '  Usage: %.2f%%\n' "$usage"
+        fmt='  %-10s %-10s\n'
+        printf "$fmt" 'Total' "$(printf '%.2f GiB' "$mem_total")"
+        printf "$fmt" 'Used' "$(printf '%.2f GiB' "$mem_used")"
+        printf "$fmt" 'Available' "$(printf '%.2f GiB' "$mem_available")"
+        printf "$fmt" 'Usage' "$(printf '%.2f%%' "$usage")"
 
         read -r uptime _ < /proc/uptime
         printf 'Uptime:\n'
-        printf '  %s seconds\n' "$uptime"
+        printf '  %.0f seconds\n' "$uptime"
 
         running="${process_counts%/*}"
         total="${process_counts#*/}"
         printf 'Processes:\n'
-        printf '  Running: %s\n' "$running"
-        printf '  Total: %s\n' "$total"
+        fmt='  %-10s %-10s\n'
+        printf "$fmt" 'Running' "$running"
+        printf "$fmt" 'Total' "$total"
 
         printf 'Filesystem:\n'
         fmt='  %-15s %-10s %-10s %-10s %-10s %-10s\n'
