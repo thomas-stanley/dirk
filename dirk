@@ -31,7 +31,7 @@ log_error() {
 }
 
 if [[ $# -ne 1 ]]; then
-    printf 'Usage: %s {status|metrics|version|run|help}\n' "$name" >&2
+    printf 'Usage: %s {status|metrics|processes|version|run|help}\n' "$name" >&2
     exit 1
 fi
 
@@ -82,7 +82,7 @@ case "$subcommand" in
         printf 'Filesystem:\n'
         fmt='  %-15s %-10s %-10s %-10s %-10s %-10s\n'
         printf "$fmt" 'Mountpoint' 'Size' 'Used' 'Avail' 'Use%' 'Status'
-        while read -r filesystem type size used avail percent mounted; do
+        while read -r _ type size used avail percent mounted; do
             if [[ "$type" == 'ext4' || "$type" == 'xfs' || "$type" == 'btrfs' ]]; then
                 relative_used=${percent%%%}
                 if [[ "$relative_used" -lt "$warning_thresh" ]]; then
@@ -95,12 +95,38 @@ case "$subcommand" in
                     status='CRITICAL'
                     status_code=2
                 fi
-                printf "$fmt" "$mounted" "$size" "$used" "$avail" "$percent" "$status"
                 if [[ "$status_code" -gt "$overall_status" ]]; then
                     overall_status=$status_code
                 fi
+                printf "$fmt" "$mounted" "$size" "$used" "$avail" "$percent" "$status"
             fi
         done < <(df -hT | tail -n +2)
+
+        exit "$overall_status"
+        ;;
+    processes)
+    warning_thresh=80
+    critical_thresh=90
+    printf 'Processes:\n'
+    fmt='  %-20s %-10s %-5s %-5s %-10s %-20s\n'
+    printf "$fmt" 'User' 'PID' 'CPU%' 'MEM%' 'Status' 'Command'
+        while read -r user pid cpu mem command; do
+            trunc_cpu=${cpu%.*}
+            if [[ "$trunc_cpu" -lt "$warning_thresh" ]]; then
+                status='OK'
+                status_code=0
+            elif [[ "$trunc_cpu" -lt "$critical_thresh" ]]; then
+                status='WARNING'
+                status_code=1
+            else
+                status='CRITICAL'
+                status_code=2
+            fi
+            if [[ "$status_code" -gt "$overall_status" ]]; then
+                overall_status=$status_code
+            fi
+            printf "$fmt" "$user" "$pid" "$cpu" "$mem" "$status" "$command"
+        done < <(ps -eo user,pid,pcpu,pmem,comm --sort=-%cpu --no-headers | head -n 5)
 
         exit "$overall_status"
         ;;
@@ -114,7 +140,7 @@ case "$subcommand" in
         log_error 'Placeholder error'
         ;;
     help)
-        printf "Currently supported commands are: 'status', 'metrics', 'version', 'run', 'help'\n"
+        printf "Currently supported commands are: 'status', 'metrics', 'processes', 'version', 'run', 'help'\n"
         exit "$overall_status"
         ;;
     *)
