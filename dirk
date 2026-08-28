@@ -36,6 +36,7 @@ if [[ $# -ne 1 ]]; then
 fi
 
 subcommand=$1
+overall_status=0
 case "$subcommand" in
     status)
         printf 'Hostname: %s\n' "$(hostname)"
@@ -43,7 +44,7 @@ case "$subcommand" in
         printf 'Architecture: %s\n' "$(uname -m)"
         printf 'Uptime: %s\n' "$(uptime -p)"
         printf 'Users: %s\n' "$(who -q)"
-        exit 0
+        exit "$overall_status"
         ;;
     metrics)
         read -r load_1min load_5min load_15min process_counts _ < /proc/loadavg
@@ -69,27 +70,43 @@ case "$subcommand" in
         printf 'Uptime:\n'
         printf '  %.0f seconds\n' "$uptime"
 
-        running="${process_counts%/*}"
-        total="${process_counts#*/}"
+        running=${process_counts%/*}
+        total=${process_counts#*/}
         printf 'Processes:\n'
         fmt='  %-10s %-10s\n'
         printf "$fmt" 'Running' "$running"
         printf "$fmt" 'Total' "$total"
 
+        warning_thresh=80
+        critical_thresh=90
         printf 'Filesystem:\n'
         fmt='  %-15s %-10s %-10s %-10s %-10s %-10s\n'
-        printf "$fmt" 'Filesystem' 'Size' 'Used' 'Avail' 'Use%' 'Status'
+        printf "$fmt" 'Mountpoint' 'Size' 'Used' 'Avail' 'Use%' 'Status'
         while read -r filesystem type size used avail percent mounted; do
-            if [[ "$type" == 'ext4' || "$type" == 'xfs' || "$type" == 'btrfs' ]] then
-                printf "$fmt" "$mounted" "$size" "$used" "$avail" "$percent" 
+            if [[ "$type" == 'ext4' || "$type" == 'xfs' || "$type" == 'btrfs' ]]; then
+                relative_used=${percent%%%}
+                if [[ "$relative_used" -lt "$warning_thresh" ]]; then
+                    status='OK'
+                    status_code=0
+                elif [[ "$relative_used" -lt "$critical_thresh" ]]; then
+                    status='WARNING'
+                    status_code=1
+                else
+                    status='CRITICAL'
+                    status_code=2
+                fi
+                printf "$fmt" "$mounted" "$size" "$used" "$avail" "$percent" "$status"
+                if [[ "$status_code" -gt "$overall_status" ]]; then
+                    overall_status=$status_code
+                fi
             fi
         done < <(df -hT | tail -n +2)
 
-        exit 0
+        exit "$overall_status"
         ;;
     version)
         printf 'Version 0.0.1\n'
-        exit 0
+        exit "$overall_status"
         ;;
     run)
         log_info 'Placeholder information'
@@ -98,11 +115,15 @@ case "$subcommand" in
         ;;
     help)
         printf "Currently supported commands are: 'status', 'metrics', 'version', 'run', 'help'\n"
-        exit 0
+        exit "$overall_status"
         ;;
     *)
         printf 'Invalid command: %s\n' "$subcommand" >&2
         printf "Run '%s help' for usage information.\n" "$name" >&2
-        exit 1
+        status_code=1
+        if [[ "$status_code" -gt "$overall_status" ]]; then
+            overall_status=$status_code
+        fi
+        exit "$overall_status"
         ;;
 esac
