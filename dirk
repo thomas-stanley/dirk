@@ -30,10 +30,11 @@ log_error() {
     printf '%s [ERROR] %s\n' "$(timestamp)" "$*" >&2
 }
 
-# if [[ $# -ne 1 ]]; then
-#     printf 'Usage: %s {status|metrics|processes|version|run|help}\n' "$name" >&2
-#     exit 1
-# fi
+if [[ $# -eq 0 ]]; then
+    printf 'Usage: %s <command> [arguments]\n' "$name" >&2
+    printf "Try '%s help' for more information.\n" "$name" >&2
+    exit 1
+fi
 
 subcommand=$1
 overall_status=0
@@ -131,7 +132,12 @@ case "$subcommand" in
         exit "$overall_status"
         ;;
     inspect)
-        proc_path="/proc/$2"
+        if [[ $# -ne 2 ]]; then
+            printf 'Usage: %s inspect <pid>\n' "$name" >&2
+            exit 1
+        fi
+        pid=$2
+        proc_path="/proc/$pid"
         printf 'Process Information:\n'
         fmt='  %-20s %-20s\n'
         while read -r key value; do
