@@ -45,7 +45,9 @@ case "$subcommand" in
         printf 'Kernel: %s\n' "$(uname -s)"
         printf 'Architecture: %s\n' "$(uname -m)"
         printf 'Uptime: %s\n' "$(uptime -p)"
-        printf 'Users: %s\n' "$(who -q)"
+        users=$(who -q)
+        users="${users%%$'\n'*}"
+        printf 'Users: %s\n' "$users"
         exit "$overall_status"
         ;;
     metrics)
