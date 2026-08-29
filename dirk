@@ -30,10 +30,10 @@ log_error() {
     printf '%s [ERROR] %s\n' "$(timestamp)" "$*" >&2
 }
 
-if [[ $# -ne 1 ]]; then
-    printf 'Usage: %s {status|metrics|processes|version|run|help}\n' "$name" >&2
-    exit 1
-fi
+# if [[ $# -ne 1 ]]; then
+#     printf 'Usage: %s {status|metrics|processes|version|run|help}\n' "$name" >&2
+#     exit 1
+# fi
 
 subcommand=$1
 overall_status=0
@@ -70,8 +70,8 @@ case "$subcommand" in
         printf 'Uptime:\n'
         printf '  %.0f seconds\n' "$uptime"
 
-        running=${process_counts%/*}
-        total=${process_counts#*/}
+        running="${process_counts%/*}"
+        total="${process_counts#*/}"
         printf 'Processes:\n'
         fmt='  %-10s %-10s\n'
         printf "$fmt" 'Running' "$running"
@@ -84,7 +84,7 @@ case "$subcommand" in
         printf "$fmt" 'Mountpoint' 'Size' 'Used' 'Avail' 'Use%' 'Status'
         while read -r _ type size used avail percent mounted; do
             if [[ "$type" == 'ext4' || "$type" == 'xfs' || "$type" == 'btrfs' ]]; then
-                relative_used=${percent%%%}
+                relative_used="${percent%%%}"
                 if [[ "$relative_used" -lt "$warning_thresh" ]]; then
                     status='OK'
                     status_code=0
@@ -105,13 +105,13 @@ case "$subcommand" in
         exit "$overall_status"
         ;;
     processes)
-    warning_thresh=80
-    critical_thresh=90
-    printf 'Processes:\n'
-    fmt='  %-20s %-10s %-5s %-5s %-10s %-20s\n'
-    printf "$fmt" 'User' 'PID' 'CPU%' 'MEM%' 'Status' 'Command'
+        warning_thresh=80
+        critical_thresh=90
+        printf 'Processes:\n'
+        fmt='  %-20s %-10s %-5s %-5s %-10s %-20s\n'
+        printf "$fmt" 'User' 'PID' 'CPU%' 'MEM%' 'Status' 'Command'
         while read -r user pid cpu mem command; do
-            trunc_cpu=${cpu%.*}
+            trunc_cpu="${cpu%.*}"
             if [[ "$trunc_cpu" -lt "$warning_thresh" ]]; then
                 status='OK'
                 status_code=0
@@ -129,6 +129,38 @@ case "$subcommand" in
         done < <(ps -eo user,pid,pcpu,pmem,comm --sort=-%cpu --no-headers | head -n 5)
 
         exit "$overall_status"
+        ;;
+    inspect)
+        proc_path="/proc/$2"
+        printf 'Process Information:\n'
+        fmt='  %-20s %-20s\n'
+        while read -r key value; do
+            case "$key" in
+                Pid:) pid="$value" ;;
+                PPid:) ppid="$value" ;;
+                Uid:) real_uid="${value%%[[:space:]]*}" ;;
+                VmRSS:) main_mem="$value" ;;
+                VmSize:) vir_mem="$value" ;;
+                Threads:) threads="$value" ;;
+                State:) status="$value" ;;
+            esac
+        done < "$proc_path/status"
+        user=$(id -nu "$real_uid")
+        cmd=$(< "$proc_path/cmdline")
+        cwd=$(< <(readlink "$proc_path/cwd"))
+
+        files=("$proc_path"/fd/*)
+        open_file_count="${#files[@]}"
+
+        printf "$fmt" 'PID:' "$pid"
+        printf "$fmt" 'PPID:' "$ppid"
+        printf "$fmt" 'User:' "$user"
+        printf "$fmt" 'Command:' "$cmd"
+        printf "$fmt" 'Working Directory:' "$cwd"
+        printf "$fmt" 'Open File Count:' "$open_file_count"
+        printf "$fmt" 'Memory:' "$main_mem resident, $vir_mem virtual"
+        printf "$fmt" 'Threads:' "$threads"
+        printf "$fmt" 'State:' "$status"
         ;;
     version)
         printf 'Version 0.0.1\n'
