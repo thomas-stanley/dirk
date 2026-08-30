@@ -224,11 +224,6 @@ case "$subcommand" in
         printf 'Version 0.0.1\n'
         exit "$overall_status"
         ;;
-    run)
-        log_info 'Placeholder information'
-        log_warning 'Placeholder warning'
-        log_error 'Placeholder error'
-        ;;
     help)
         printf 'Usage: %s <subcommand> [arguments]\n' "$name"
         printf 'Subcommands:\n'
