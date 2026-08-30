@@ -137,13 +137,47 @@ case "$subcommand" in
     inspect)
         # TODO: Add verification that pid argument is actually a process
         if [[ $# -ne 2 ]]; then
+            printf 'Invalid number of arguments\n' >&2
             printf 'Usage: %s inspect <pid>\n' "$name" >&2
-            exit 1
+            status_code=1
+            if [[ "$status_code" -gt "$overall_status" ]]; then
+                overall_status=$status_code
+            fi
+            exit "$overall_status"
         fi
+
         pid=$2
+        if [[ ! "$pid" =~ ^[0-9]+$ ]] || [[ "$pid" -eq 0 ]]; then
+            printf 'Invalid PID\n' >&2
+            status_code=1
+            if [[ "$status_code" -gt "$overall_status" ]]; then
+                overall_status=$status_code
+            fi
+            exit "$overall_status"
+        fi
+
         proc_path="/proc/$pid"
+        if [[ ! -r "$proc_path/status" ]]; then
+            printf 'PID %s does not exist\n' "$pid" >&2
+            status_code=1
+            if [[ "$status_code" -gt "$overall_status" ]]; then
+                overall_status=$status_code
+            fi
+            exit "$overall_status"
+        fi
+
         printf 'Process Information:\n'
         fmt='  %-20s %-20s\n'
+
+        if ! status_contents=$(< "$proc_path/status"); then
+            printf 'PID %s ended while being inspected\n' "$pid" >&2
+            status_code=1
+            if [[ "$status_code" -gt "$overall_status" ]]; then
+                overall_status=$status_code
+            fi
+            exit "$overall_status"
+        fi
+
         while read -r key value; do
             case "$key" in
                 Pid:) pid="$value" ;;
@@ -154,11 +188,29 @@ case "$subcommand" in
                 Threads:) threads="$value" ;;
                 State:) status="$value" ;;
             esac
-        done < "$proc_path/status"
-        user=$(id -nu "$real_uid")
-        cmd=$(< "$proc_path/cmdline")
-        cwd=$(< <(readlink "$proc_path/cwd"))
+        done <<< "$status_contents"
 
+        user=$(id -nu "$real_uid")
+
+        if ! cmd=$(< "$proc_path/cmdline"); then
+            printf 'PID %s ended while being inspected\n' "$pid" >&2
+            status_code=1
+            if [[ "$status_code" -gt "$overall_status" ]]; then
+                overall_status=$status_code
+            fi
+            exit "$overall_status"
+        fi
+
+        if ! cwd=$(< <(readlink "$proc_path/cwd")); then
+            printf 'PID %s ended while being inspected\n' "$pid" >&2
+            status_code=1
+            if [[ "$status_code" -gt "$overall_status" ]]; then
+                overall_status=$status_code
+            fi
+            exit "$overall_status"
+        fi
+
+        # TODO: Fix incorrect out if there are no files
         files=("$proc_path"/fd/*)
         open_file_count="${#files[@]}"
 
