@@ -1,5 +1,10 @@
 #!/usr/bin/env bash
 
+readonly EXIT_OK=0
+readonly EXIT_WARNING=1
+readonly EXIT_CRITICAL=2
+readonly EXIT_ERROR=3
+
 name=$(basename "$0")
 
 timestamp() {
@@ -29,6 +34,12 @@ log_error() {
     fi
     printf '%s [ERROR] %s\n' "$(timestamp)" "$*" >&2
 }
+
+apoptose() {
+    log_error "$*"
+    exit "$EXIT_ERROR"
+}
+
 
 if [[ $# -eq 0 ]]; then
     printf 'Usage: %s <subcommand> [arguments]\n' "$name" >&2
@@ -148,34 +159,19 @@ case "$subcommand" in
 
         pid=$2
         if [[ ! "$pid" =~ ^[0-9]+$ ]] || [[ "$pid" -eq 0 ]]; then
-            printf 'Invalid PID\n' >&2
-            status_code=1
-            if [[ "$status_code" -gt "$overall_status" ]]; then
-                overall_status=$status_code
-            fi
-            exit "$overall_status"
+            apoptose 'Invalid PID'
         fi
 
         proc_path="/proc/$pid"
         if [[ ! -r "$proc_path/status" ]]; then
-            printf 'PID %s does not exist\n' "$pid" >&2
-            status_code=1
-            if [[ "$status_code" -gt "$overall_status" ]]; then
-                overall_status=$status_code
-            fi
-            exit "$overall_status"
+            apoptose "PID $pid does not exist"
         fi
 
         printf 'Process Information:\n'
         fmt='  %-20s %-20s\n'
 
         if ! status_contents=$(< "$proc_path/status"); then
-            printf 'PID %s ended while being inspected\n' "$pid" >&2
-            status_code=1
-            if [[ "$status_code" -gt "$overall_status" ]]; then
-                overall_status=$status_code
-            fi
-            exit "$overall_status"
+            apoptose "PID "$pid" ended while being inspected"
         fi
 
         while read -r key value; do
