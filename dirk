@@ -100,17 +100,19 @@ case "$subcommand" in
                 relative_used="${percent%%%}"
                 if [[ "$relative_used" -lt "$warning_thresh" ]]; then
                     status='OK'
-                    status_code=0
+                    status_code="$EXIT_OK"
                 elif [[ "$relative_used" -lt "$critical_thresh" ]]; then
                     status='WARNING'
-                    status_code=1
+                    status_code="$EXIT_WARNING"
                 else
                     status='CRITICAL'
-                    status_code=2
+                    status_code="$EXIT_CRITICAL"
                 fi
+
                 if [[ "$status_code" -gt "$overall_status" ]]; then
                     overall_status=$status_code
                 fi
+                
                 printf "$fmt" "$mounted" "$size" "$used" "$avail" "$percent" "$status"
             fi
         done < <(df -hT | tail -n +2)
@@ -128,17 +130,19 @@ case "$subcommand" in
             trunc_cpu="${cpu%.*}"
             if [[ "$trunc_cpu" -lt "$warning_thresh" ]]; then
                 status='OK'
-                status_code=0
+                status_code="$EXIT_OK"
             elif [[ "$trunc_cpu" -lt "$critical_thresh" ]]; then
                 status='WARNING'
-                status_code=1
+                status_code="$EXIT_WARNING"
             else
                 status='CRITICAL'
-                status_code=2
+                status_code="$EXIT_CRITICAL"
             fi
+            
             if [[ "$status_code" -gt "$overall_status" ]]; then
-                overall_status=$status_code
+                overall_status="$status_code"
             fi
+            
             printf "$fmt" "$user" "$pid" "$cpu" "$mem" "$status" "$command"
         done < <(ps -eo user,pid,pcpu,pmem,comm --sort=-%cpu --no-headers | head -n 5)
 
