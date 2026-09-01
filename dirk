@@ -48,6 +48,42 @@ fi
 
 subcommand=$1
 case "$subcommand" in
+    scan)
+        overall_status=0
+        cpu_warn_thresh=80
+        cpu_crit_thresh=90
+        mem_warn_thresh=10
+        mem_crit_thresh=20
+        printf 'Suspicious processes:\n'
+        fmt="  %-10s %-20s"
+        while read -r uid pid cpu mem; do
+        # To consider: high cpu usage, high memory usage, root user, unusual path
+            trunc_cpu="${cpu%.*}"
+            trunc_mem="${cpu%.*}"
+            # cpu and mem check goes here
+
+            # root user check
+            if [[ "$uid" -eq 0 ]]; then
+                root=true
+            else
+                root=false
+            fi
+
+            # unusual path check (/tmp/*, /var/tmp/*, /dev/shm/*)
+
+            if [[ ! -r "/proc/$pid/exe" ]]; then
+                continue
+            fi
+            path=$(readlink "/proc/$pid/exe")
+            case "$path" in
+                /tmp/*|/var/tmp/*|/dev/shm/*)
+                    echo "$path"
+                ;;
+            esac
+            
+        done < <(ps -eo uid,pid,pcpu,pmem --no-headers)
+
+    ;;
     status)
         printf 'Hostname: %s\n' "$(hostname)"
         printf 'Kernel: %s\n' "$(uname -s)"
@@ -149,7 +185,6 @@ case "$subcommand" in
         exit "$overall_status"
         ;;
     inspect)
-        # TODO: Add verification that pid argument is actually a process
         if [[ $# -ne 2 ]]; then
             apoptose "Invalid number of arguments. Usage: $name inspect <pid>"
         fi
