@@ -49,15 +49,11 @@ fi
 subcommand=$1
 case "$subcommand" in
     scan)
-        overall_status=0
-        cpu_warn_thresh=20
+        cpu_warn_thresh=25
         cpu_crit_thresh=50
         mem_warn_thresh=10
         mem_crit_thresh=25
-        cpu_messages=("OK" "WARNING" "CRITICAL")
-        mem_messages=("OK" "WARNING" "CRITICAL")
-        root_messages=("OK" "WARNING")
-        path_messages=("OK" "CRITICAL")
+        messages=("OK" "WARNING" "CRITICAL")
         printf 'Suspicious processes:\n'
         fmt="  %-10s %-20s\n"
         total_count=0
@@ -104,7 +100,7 @@ case "$subcommand" in
             # Later this could have different cases for different levels of suspicious file paths
             case "$path" in
                 /tmp/*|/var/tmp/*|/dev/shm/*)
-                unusual_path=1
+                unusual_path=2
                 ((score+=2))
                 ;;
             esac
@@ -113,10 +109,10 @@ case "$subcommand" in
                 ((suspicious_count+=1))
                 user=$(id -nu "$uid")
                 printf "PID %s (investigate further with '%s inspect %s'):\n" "$pid" "$name" "$pid"
-                printf "$fmt"  'CPU:' "${cpu_messages[$cpu_level]} ($cpu%)"
-                printf "$fmt" 'Memory:' "${mem_messages[$mem_level]} ($mem%)"
-                printf "$fmt" 'User:' "${root_messages[$root]} ($user)"
-                printf "$fmt" 'Path:' "${path_messages[$unusual_path]} ($path)"
+                printf "$fmt"  'CPU:' "${messages[$cpu_level]} ($cpu%)"
+                printf "$fmt" 'Memory:' "${messages[$mem_level]} ($mem%)"
+                printf "$fmt" 'User:' "${messages[$root]} ($user)"
+                printf "$fmt" 'Path:' "${messages[$unusual_path]} ($path)"
             fi
 
             ((total_count+=1))
