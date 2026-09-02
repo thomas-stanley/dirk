@@ -123,7 +123,7 @@ case "$subcommand" in
         done < <(ps -eo uid,pid,pcpu,pmem --no-headers)
 
         printf '%s suspicious processes found (%s analysed).\n' "$suspicious_count" "$total_count"
-    ;;
+        ;;
     status)
         printf 'Hostname: %s\n' "$(hostname)"
         printf 'Kernel: %s\n' "$(uname -s)"
