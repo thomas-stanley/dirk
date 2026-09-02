@@ -253,13 +253,13 @@ case "$subcommand" in
         user=$(id -nu "$real_uid")
 
         if [[ ! -r "$proc_path/cmdline" ]]; then
-            apoptose "PID "$pid" ended while being inspected"
+            apoptose "PID $pid ended while being inspected"
         else
             cmd=$(tr '\0' ' ' < "$proc_path/cmdline")
         fi
 
         if [[ ! -r "$proc_path/cwd" ]]; then
-            apoptose "PID "$pid" ended while being inspected"
+            apoptose "PID $pid ended while being inspected"
         else
             cwd=$(< <(readlink "$proc_path/cwd"))
         fi
