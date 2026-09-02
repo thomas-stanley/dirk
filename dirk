@@ -112,7 +112,7 @@ case "$subcommand" in
             if [[ "$score" -gt 1 ]]; then
                 ((suspicious_count+=1))
                 user=$(id -nu "$uid")
-                printf 'PID %s:\n' "$pid"
+                printf "PID %s (investigate further with '%s inspect %s'):\n" "$pid" "$name" "$pid"
                 printf "$fmt"  'CPU:' "${cpu_messages[$cpu_level]} ($cpu%)"
                 printf "$fmt" 'Memory:' "${mem_messages[$mem_level]} ($mem%)"
                 printf "$fmt" 'User:' "${root_messages[$root]} ($user)"
