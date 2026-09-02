@@ -50,39 +50,79 @@ subcommand=$1
 case "$subcommand" in
     scan)
         overall_status=0
-        cpu_warn_thresh=80
-        cpu_crit_thresh=90
+        cpu_warn_thresh=20
+        cpu_crit_thresh=50
         mem_warn_thresh=10
-        mem_crit_thresh=20
+        mem_crit_thresh=25
+        cpu_messages=("OK" "WARNING" "CRITICAL")
+        mem_messages=("OK" "WARNING" "CRITICAL")
+        root_messages=("OK" "WARNING")
+        path_messages=("OK" "CRITICAL")
         printf 'Suspicious processes:\n'
-        fmt="  %-10s %-20s"
+        fmt="  %-10s %-20s\n"
+        total_count=0
+        suspicious_count=0
         while read -r uid pid cpu mem; do
-        # To consider: high cpu usage, high memory usage, root user, unusual path
+            score=0
+
+            # cpu check
+            cpu_level=0
             trunc_cpu="${cpu%.*}"
-            trunc_mem="${cpu%.*}"
-            # cpu and mem check goes here
+            if [[ "$trunc_cpu" -gt "$cpu_crit_thresh" ]]; then
+                cpu_level=2
+                ((score+=cpu_level))
+            elif [[ "$trunc_cpu" -gt "$cpu_warn_thresh" ]]; then
+                cpu_level=1
+                ((score+=cpu_level))
+            fi
+
+            # mem check
+            mem_level=0
+            trunc_mem="${mem%.*}"
+            if [[ "$trunc_mem" -gt "$mem_crit_thresh" ]]; then
+                mem_level=2
+                ((score+=mem_level))
+            elif [[ "$trunc_mem" -gt "$mem_warn_thresh" ]]; then
+                mem_level=1
+                ((score+=mem_level))
+            fi
 
             # root user check
+            root=0
             if [[ "$uid" -eq 0 ]]; then
-                root=true
-            else
-                root=false
+                root=1
+                ((score+=1))
             fi
 
             # unusual path check (/tmp/*, /var/tmp/*, /dev/shm/*)
-
+            unusual_path=0
             if [[ ! -r "/proc/$pid/exe" ]]; then
                 continue
             fi
+
             path=$(readlink "/proc/$pid/exe")
+            # Later this could have different cases for different levels of suspicious file paths
             case "$path" in
                 /tmp/*|/var/tmp/*|/dev/shm/*)
-                    echo "$path"
+                unusual_path=1
+                ((score+=2))
                 ;;
             esac
-            
+
+            if [[ "$score" -gt 1 ]]; then
+                ((suspicious_count+=1))
+                user=$(id -nu "$uid")
+                printf 'PID %s:\n' "$pid"
+                printf "$fmt"  'CPU:' "${cpu_messages[$cpu_level]} ($cpu%)"
+                printf "$fmt" 'Memory:' "${mem_messages[$mem_level]} ($mem%)"
+                printf "$fmt" 'User:' "${root_messages[$root]} ($user)"
+                printf "$fmt" 'Path:' "${path_messages[$unusual_path]} ($path)"
+            fi
+
+            ((total_count+=1))
         done < <(ps -eo uid,pid,pcpu,pmem --no-headers)
 
+        printf '%s suspicious processes found (%s analysed).\n' "$suspicious_count" "$total_count"
     ;;
     status)
         printf 'Hostname: %s\n' "$(hostname)"
