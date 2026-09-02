@@ -194,38 +194,38 @@ case "$subcommand" in
             apoptose "Invalid PID: $pid"
         fi
 
-        proc_path="/proc/$pid"
-        if [[ ! -r "$proc_path/status" ]]; then
-            apoptose "PID $pid does not exist"
-        fi
-
         printf 'Process Information:\n'
         fmt='  %-20s %-20s\n'
 
-        if ! status_contents=$(< "$proc_path/status"); then
-            apoptose "PID "$pid" ended while being inspected"
+        proc_path="/proc/$pid"
+        if [[ ! -r "$proc_path/status" ]]; then
+            apoptose "PID $pid does not exist"
+        else
+            while read -r key value; do
+                case "$key" in
+                    Pid:) pid="$value" ;;
+                    PPid:) ppid="$value" ;;
+                    Uid:) real_uid="${value%%[[:space:]]*}" ;;
+                    VmRSS:) main_mem="$value" ;;
+                    VmSize:) vir_mem="$value" ;;
+                    Threads:) threads="$value" ;;
+                    State:) status="$value" ;;
+                esac
+            done < "$proc_path/status"
         fi
-
-        while read -r key value; do
-            case "$key" in
-                Pid:) pid="$value" ;;
-                PPid:) ppid="$value" ;;
-                Uid:) real_uid="${value%%[[:space:]]*}" ;;
-                VmRSS:) main_mem="$value" ;;
-                VmSize:) vir_mem="$value" ;;
-                Threads:) threads="$value" ;;
-                State:) status="$value" ;;
-            esac
-        done <<< "$status_contents"
 
         user=$(id -nu "$real_uid")
 
-        if ! cmd=$(< "$proc_path/cmdline"); then
+        if [[ ! -r "$proc_path/cmdline" ]]; then
             apoptose "PID "$pid" ended while being inspected"
+        else
+            cmd=$(tr '\0' ' ' < "$proc_path/cmdline")
         fi
 
-        if ! cwd=$(< <(readlink "$proc_path/cwd")); then
+        if [[ ! -r "$proc_path/cwd" ]]; then
             apoptose "PID "$pid" ended while being inspected"
+        else
+            cwd=$(< <(readlink "$proc_path/cwd"))
         fi
 
         # TODO: Fix incorrect out if there are no files
