@@ -261,7 +261,7 @@ case "$subcommand" in
         if [[ ! -r "$proc_path/cwd" ]]; then
             apoptose "PID $pid ended while being inspected"
         else
-            cwd=$(< <(readlink "$proc_path/cwd"))
+            cwd=$(readlink "$proc_path/cwd")
         fi
 
         # TODO: Fix incorrect out if there are no files
