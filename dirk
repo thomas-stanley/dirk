@@ -90,7 +90,7 @@ case "$subcommand" in
                 ((score+=1))
             fi
 
-            # unusual path check (/tmp/*, /var/tmp/*, /dev/shm/*)
+            # unusual path check
             unusual_path=0
             if [[ ! -r "/proc/$pid/exe" ]]; then
                 continue
@@ -263,10 +263,12 @@ case "$subcommand" in
         else
             cwd=$(readlink "$proc_path/cwd")
         fi
-
-        # TODO: Fix incorrect out if there are no files
+        
         files=("$proc_path"/fd/*)
-        open_file_count="${#files[@]}"
+        open_file_count=0
+        if [[ -e "${files[0]}" ]]; then
+            open_file_count="${#files[@]}"
+        fi
 
         printf "$fmt" 'PID:' "$pid"
         printf "$fmt" 'PPID:' "$ppid"
