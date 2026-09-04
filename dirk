@@ -281,6 +281,14 @@ case "$subcommand" in
         printf "$fmt" 'State:' "$status"
         exit "$EXIT_OK"
         ;;
+    network)
+        printf 'Listening Ports:\n'
+        fmt='  %-10s %-20s %-20s\n'
+        printf "$fmt" 'Protocol' 'Local Socket' 'Process'
+        while read -r protocol state _ _ local_socket peer_socket process; do
+            printf "$fmt" "$protocol" "$local_socket" "$process"
+        done < <(ss -tulpn --no-header)
+        ;;
     version)
         printf 'Version 0.0.1\n'
         exit "$EXIT_OK"
