@@ -288,7 +288,7 @@ case "$subcommand" in
         printf 'Listening Ports:\n'
         fmt='  %-10s %-20s %-20s\n'
         printf "$fmt" 'Protocol' 'Local Socket' 'Process'
-        while read -r protocol state _ _ local_socket peer_socket process; do
+        while read -r protocol _ _ _ local_socket _ process; do
             printf "$fmt" "$protocol" "$local_socket" "$process"
         done < <(ss -tulpn --no-header)
         ;;
