@@ -286,11 +286,18 @@ case "$subcommand" in
             apoptose "$name needs root privileges for network inspection. Try 'sudo $name network'."
         fi
         printf 'Listening Ports:\n'
-        fmt='  %-10s %-20s %-20s\n'
-        printf "$fmt" 'Protocol' 'Local Socket' 'Process'
+        fmt='  %-10s %-50s %-20s\n'
+        printf "$fmt" 'Protocol' 'Process' 'Local Socket'
         while read -r protocol _ _ _ local_socket _ process; do
-            printf "$fmt" "$protocol" "$local_socket" "$process"
+            printf "$fmt" "$protocol" "$process" "$local_socket"
         done < <(ss -tulpn --no-header)
+
+        printf 'Active Connections:\n'
+        printf "$fmt" 'Protocol' 'Process' 'Peer Socket'
+        while read -r protocol _ _ _ peer_socket process; do
+            printf "$fmt" "$protocol" "$process" "$peer_socket"
+        done < <(ss -tupn state established --no-header)
+
         ;;
     version)
         printf 'Version 0.0.1\n'
