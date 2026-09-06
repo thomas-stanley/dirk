@@ -282,6 +282,9 @@ case "$subcommand" in
         exit "$EXIT_OK"
         ;;
     network)
+        if [[ $EUID -ne 0 ]]; then
+            apoptose "$name needs root privileges for network inspection. Try 'sudo $name network'."
+        fi
         printf 'Listening Ports:\n'
         fmt='  %-10s %-20s %-20s\n'
         printf "$fmt" 'Protocol' 'Local Socket' 'Process'
