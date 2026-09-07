@@ -322,7 +322,11 @@ case "$subcommand" in
             mode=$2
             case "$mode" in
                 snapshot)
-                    .
+                    snapshot_dir='./snapshots'
+                    time=$(timestamp)
+                    path="$snapshot_dir/$time.txt"
+                    network_snapshot > "$path"
+                    printf 'Network snapshot saved. It can be found in %s\n' "$path"
                     ;;
                 diff)
                     .
