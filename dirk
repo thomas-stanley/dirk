@@ -40,6 +40,14 @@ apoptose() {
     exit "$EXIT_ERROR"
 }
 
+network_snapshot() {
+    while read -r protocol _ _ _ local_socket _ process; do
+        printf '%s|LISTEN|%s|%s\n' "$protocol" "$process" "$local_socket"
+    done < <(ss -tulpn --no-header)
+    while read -r protocol _ _ _ peer_socket process; do
+        printf '%s|ACTIVE|%s|%s\n' "$protocol" "$process" "$peer_socket"
+    done < <(ss -tupn state established --no-header)
+}
 
 if [[ $# -eq 0 ]]; then
     apoptose "No subcommand specified. Try '$name help' for usage information."
@@ -222,7 +230,7 @@ case "$subcommand" in
         ;;
     inspect)
         if [[ $# -ne 2 ]]; then
-            apoptose "Invalid number of arguments. Usage: $name inspect <pid>"
+            apoptose "Invalid number of arguments. Try '$name help' for usage information."
         fi
 
         pid=$2
@@ -285,19 +293,47 @@ case "$subcommand" in
         if [[ $EUID -ne 0 ]]; then
             apoptose "$name needs root privileges for network inspection. Try 'sudo $name network'."
         fi
-        printf 'Listening Ports:\n'
-        fmt='  %-10s %-50s %-20s\n'
-        printf "$fmt" 'Protocol' 'Process' 'Local Socket'
-        while read -r protocol _ _ _ local_socket _ process; do
-            printf "$fmt" "$protocol" "$process" "$local_socket"
-        done < <(ss -tulpn --no-header)
 
-        printf 'Active Connections:\n'
-        printf "$fmt" 'Protocol' 'Process' 'Peer Socket'
-        while read -r protocol _ _ _ peer_socket process; do
-            printf "$fmt" "$protocol" "$process" "$peer_socket"
-        done < <(ss -tupn state established --no-header)
+        if [[ $# -eq 1 ]]; then
+            printf 'Listening Ports:\n'
+            fmt='  %-10s %-50s %-20s\n'
+            printf "$fmt" 'Protocol' 'Process' 'Local Socket'
 
+            active_reached=0
+            while IFS='|' read -r protocol state process socket; do
+                case "$state" in
+                    LISTEN)
+                        printf "$fmt" "$protocol" "$process" "$socket"
+                        ;;
+                    ACTIVE)
+                        if (( ! active_reached )); then
+                            printf 'Active Connections:\n'
+                            printf "$fmt" 'Protocol' 'Process' 'Peer Socket'
+                            active_reached=1
+                        fi
+                        printf "$fmt" "$protocol" "$process" "$socket"
+                        ;;
+                    *)
+                        apoptose 'Invalid entry detected in network snapshot.'
+                        ;;
+                esac
+            done < <(network_snapshot)
+        elif [[ $# -eq 2 ]]; then
+            mode=$2
+            case "$mode" in
+                snapshot)
+                    .
+                    ;;
+                diff)
+                    .
+                    ;;
+                *)
+                    apoptose "Invalid network subcommand: $mode. Try '$name help' for usage information."
+                    ;;
+            esac
+        else
+            apoptose "Invalid number of arguments. Try '$name help' for usage information."
+        fi
         ;;
     version)
         printf 'Version 0.0.1\n'
