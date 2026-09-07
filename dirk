@@ -323,6 +323,7 @@ case "$subcommand" in
             case "$mode" in
                 snapshot)
                     snapshot_dir='./snapshots'
+                    mkdir -p "$snapshot_dir"
                     time=$(timestamp)
                     path="$snapshot_dir/$time.txt"
                     network_snapshot > "$path"
