@@ -43,10 +43,10 @@ apoptose() {
 network_snapshot() {
     while read -r protocol _ _ _ local_socket _ process; do
         printf '%s|LISTEN|%s|%s\n' "$protocol" "$process" "$local_socket"
-    done < <(ss -tulpn --no-header)
+    done < <(ss -tulpn --no-header | sort)
     while read -r protocol _ _ _ peer_socket process; do
         printf '%s|ACTIVE|%s|%s\n' "$protocol" "$process" "$peer_socket"
-    done < <(ss -tupn state established --no-header)
+    done < <(ss -tupn state established --no-header | sort)
 }
 
 if [[ $# -eq 0 ]]; then
