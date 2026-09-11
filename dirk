@@ -320,17 +320,32 @@ case "$subcommand" in
             done < <(network_snapshot)
         elif [[ $# -eq 2 ]]; then
             mode=$2
+            snapshot_dir='./snapshots'
+            current_path="$snapshot_dir/current.txt"
+            previous_path="$snapshot_dir/previous.txt"
             case "$mode" in
                 snapshot)
-                    snapshot_dir='./snapshots'
                     mkdir -p "$snapshot_dir"
                     time=$(timestamp)
-                    path="$snapshot_dir/$time.txt"
-                    network_snapshot > "$path"
-                    printf 'Network snapshot saved. It can be found in %s\n' "$path"
+                    snapshot=$(network_snapshot)
+                    time_path="$snapshot_dir/$time.txt"
+
+                    if [[ -f "$current_path" ]]; then
+                        cp "$current_path" "$previous_path"
+                    fi
+                    printf '%s\n' "$snapshot" > "$time_path"
+                    printf '%s\n' "$snapshot" > "$current_path"
+
+                    printf 'Network snapshot saved. It can be found in %s\n' "$time_path"
                     ;;
                 diff)
-                    .
+                    if [[ -f "$current_path" && -f "$previous_path" ]]; then
+                        changes=$(diff -u --color=always "$current_path" "$previous_path" | tail -n +3)
+                        printf 'Protocol|State|Process|Socket\n'
+                        printf '%s\n' "$changes" 
+                    else
+                        apoptose "Not enough snapshots. Try 'sudo $name network snapshot' first."
+                    fi
                     ;;
                 *)
                     apoptose "Invalid network subcommand: $mode. Try '$name help' for usage information."
