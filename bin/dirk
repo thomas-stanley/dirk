@@ -1,0 +1,43 @@
+#!/usr/bin/env bash
+set -Eeuo pipefail
+
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+PROJECT_ROOT="$(dirname "$SCRIPT_DIR")"
+NAME=$(basename "$0")
+
+
+source "$PROJECT_ROOT/lib/common.sh"
+
+subcommand="${1:-}"
+shift || true
+
+
+case "$subcommand" in
+    scan)
+        source "$PROJECT_ROOT/commands/scan.sh"
+        ;;
+    status)
+        .
+        ;;
+    metrics)
+        .
+        ;;
+    processes)
+        .
+        ;;
+    inspect)
+        .
+        ;;
+    network)
+        .
+        ;;
+    version)
+        .
+        ;;
+    help)
+        .
+        ;;
+    *)
+        .
+        ;;
+esac
