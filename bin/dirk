@@ -5,8 +5,11 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PROJECT_ROOT="$(dirname "$SCRIPT_DIR")"
 NAME=$(basename "$0")
 
-
 source "$PROJECT_ROOT/lib/common.sh"
+
+if [[ $# -eq 0 ]]; then
+    apoptose "No subcommand specified. Try '$NAME help' for usage information."
+fi
 
 subcommand="${1:-}"
 shift || true
@@ -17,7 +20,7 @@ case "$subcommand" in
         source "$PROJECT_ROOT/commands/scan.sh"
         ;;
     status)
-        .
+        source "$PROJECT_ROOT/commands/status.sh"
         ;;
     metrics)
         .
