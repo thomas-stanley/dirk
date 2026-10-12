@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+set -Eeuo pipefail
 
 readonly EXIT_OK=0
 readonly EXIT_WARNING=1
