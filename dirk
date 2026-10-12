@@ -41,8 +41,8 @@ apoptose() {
 }
 
 network_snapshot() {
-    while read -r protocol _ _ _ local_socket _ process; do
-        printf '%s|LISTEN|%s|%s\n' "$protocol" "$process" "$local_socket"
+    while read -r protocol state _ _ local_socket _ process; do
+        printf '%s|%s|%s|%s\n' "$protocol" "$state" "$process" "$local_socket"
     done < <(ss -tulpn --no-header | sort)
     while read -r protocol _ _ _ peer_socket process; do
         printf '%s|ACTIVE|%s|%s\n' "$protocol" "$process" "$peer_socket"
@@ -105,7 +105,7 @@ case "$subcommand" in
             fi
 
             path=$(readlink "/proc/$pid/exe")
-            # Later this could have different cases for different levels of suspicious file paths
+            # TODO: Add different cases for different levels of suspicious file paths
             case "$path" in
                 /tmp/*|/var/tmp/*|/dev/shm/*)
                 unusual_path=2
@@ -299,10 +299,19 @@ case "$subcommand" in
             fmt='  %-10s %-50s %-20s\n'
             printf "$fmt" 'Protocol' 'Process' 'Local Socket'
 
+            unconn_reached=0
             active_reached=0
             while IFS='|' read -r protocol state process socket; do
                 case "$state" in
                     LISTEN)
+                        printf "$fmt" "$protocol" "$process" "$socket"
+                        ;;
+                    UNCONN)
+                        if ((! unconn_reached )); then
+                            printf 'Unconn Connections:\n'
+                            printf "$fmt" 'Protocol' 'Process' 'Local Socket'
+                            unconn_reached=1
+                        fi
                         printf "$fmt" "$protocol" "$process" "$socket"
                         ;;
                     ACTIVE)
@@ -340,7 +349,7 @@ case "$subcommand" in
                     ;;
                 diff)
                     if [[ -f "$current_path" && -f "$previous_path" ]]; then
-                        changes=$(diff -u --color=always "$current_path" "$previous_path" | tail -n +3)
+                        changes=$(diff -u "$previous_path" "$current_path" | tail -n +3)
                         printf 'Protocol|State|Process|Socket\n'
                         printf '%s\n' "$changes" 
                     else
