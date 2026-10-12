@@ -365,7 +365,7 @@ case "$subcommand" in
                     ;;
                 diff)
                     if [[ -f "$current_path" && -f "$previous_path" ]]; then
-                        changes=$(diff -u "$previous_path" "$current_path" | tail -n +3)
+                        changes=$(diff -u "$previous_path" "$current_path" | tail -n +3) || true
                         printf 'Protocol|State|Process|Socket\n'
                         printf '%s\n' "$changes" 
                     else
