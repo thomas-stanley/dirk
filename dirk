@@ -41,6 +41,10 @@ apoptose() {
     exit "$EXIT_ERROR"
 }
 
+invalid_args() {
+    apoptose "Invalid number of arguments. Try '$name help' for usage information."
+}
+
 network_snapshot() {
     while read -r protocol state _ _ local_socket _ process; do
         printf '%s|%s|%s|%s\n' "$protocol" "$state" "$process" "$local_socket"
@@ -53,11 +57,13 @@ network_snapshot() {
 if [[ $# -eq 0 ]]; then
     apoptose "No subcommand specified. Try '$name help' for usage information."
 fi
-# TODO: Add check for correct number of arguments to all cases
 
 subcommand=$1
 case "$subcommand" in
     scan)
+        if [[ $# -ne 1 ]]; then
+            invalid_args
+        fi
         cpu_warn_thresh=25
         cpu_crit_thresh=50
         mem_warn_thresh=10
@@ -130,6 +136,9 @@ case "$subcommand" in
         printf '%s suspicious processes found (%s analysed).\n' "$suspicious_count" "$total_count"
         ;;
     status)
+        if [[ $# -ne 1 ]]; then
+            invalid_args
+        fi
         printf 'Hostname: %s\n' "$(hostname)"
         printf 'Kernel: %s\n' "$(uname -s)"
         printf 'Architecture: %s\n' "$(uname -m)"
@@ -140,6 +149,9 @@ case "$subcommand" in
         exit "$EXIT_OK"
         ;;
     metrics)
+        if [[ $# -ne 1 ]]; then
+            invalid_args
+        fi
         overall_status=0
         read -r load_1min load_5min load_15min process_counts _ < /proc/loadavg
         printf 'Load Average:\n'
@@ -201,6 +213,9 @@ case "$subcommand" in
         exit "$overall_status"
         ;;
     processes)
+        if [[ $# -ne 1 ]]; then
+            invalid_args
+        fi
         overall_status=0
         warning_thresh=80
         critical_thresh=90
@@ -231,7 +246,7 @@ case "$subcommand" in
         ;;
     inspect)
         if [[ $# -ne 2 ]]; then
-            apoptose "Invalid number of arguments. Try '$name help' for usage information."
+            invalid_args
         fi
 
         pid=$2
@@ -362,14 +377,20 @@ case "$subcommand" in
                     ;;
             esac
         else
-            apoptose "Invalid number of arguments. Try '$name help' for usage information."
+            invalid_args
         fi
         ;;
     version)
+        if [[ $# -ne 1 ]]; then
+            invalid_args
+        fi
         printf 'Version 0.0.1\n'
         exit "$EXIT_OK"
         ;;
     help)
+        if [[ $# -ne 1 ]]; then
+            invalid_args
+        fi
         printf 'Usage: %s <subcommand> [arguments]\n' "$name"
         printf 'Subcommands:\n'
         fmt='  %-20s %-20s\n'
