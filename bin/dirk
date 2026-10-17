@@ -22,6 +22,7 @@ case "$subcommand" in
         ;;
     status)
         source "$PROJECT_ROOT/commands/status.sh"
+        cmd_status "$@"
         ;;
     metrics)
         source "$PROJECT_ROOT/commands/metrics.sh"
