@@ -53,9 +53,10 @@ cmd_network() {
         local previous_path="$snapshot_dir/previous.txt"
         case "$mode" in
             snapshot)
+                local time snapshot
                 mkdir -p "$snapshot_dir"
-                local time=$(timestamp)
-                local snapshot=$(_network_snapshot)
+                time=$(timestamp)
+                snapshot=$(_network_snapshot)
                 local time_path="$snapshot_dir/$time.txt"
 
                 if [[ -f "$current_path" ]]; then
@@ -67,8 +68,9 @@ cmd_network() {
                 printf 'Network snapshot saved. It can be found in %s\n' "$time_path"
                 ;;
             diff)
+                local changes
                 if [[ -f "$current_path" && -f "$previous_path" ]]; then
-                    local changes=$(diff -u "$previous_path" "$current_path" | tail -n +3) || true
+                    changes=$(diff -u "$previous_path" "$current_path" | tail -n +3) || true
                     printf 'Protocol|State|Process|Socket\n'
                     printf '%s\n' "$changes" 
                 else
