@@ -1,7 +1,6 @@
 cmd_scan() {
     if [[ $# -ne 0 ]]; then
         invalid_args
-        return 1
     fi
 
     local cpu_warn_thresh=25
