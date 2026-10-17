@@ -18,4 +18,4 @@ jobs:
       - name: Run ShellCheck
         shell: bash
         run: |
-          shellcheck dirk
+          shellcheck -ax bin/dirk
