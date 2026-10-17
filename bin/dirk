@@ -37,7 +37,8 @@ case "$subcommand" in
         cmd_inspect "$@"
         ;;
     network)
-        .
+        source "$PROJECT_ROOT/commands/network.sh"
+        cmd_network "$@"
         ;;
     version)
         source "$PROJECT_ROOT/commands/version.sh"
