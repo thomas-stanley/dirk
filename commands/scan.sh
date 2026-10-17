@@ -76,5 +76,5 @@ cmd_scan() {
     done < <(ps -eo uid,pid,pcpu,pmem --no-headers)
 
     printf '%s suspicious processes found (%s analysed).\n' "$suspicious_count" "$total_count"
-    return "$EXIT_OK"`
+    return "$EXIT_OK"
 }
