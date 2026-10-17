@@ -44,7 +44,8 @@ case "$subcommand" in
         cmd_version "$@"
         ;;
     help)
-        .
+        source "$PROJECT_ROOT/commands/help.sh"
+        cmd_help "$@"
         ;;
     *)
         apoptose "Invalid command: $subcommand. Try '$NAME help' for usage information."
