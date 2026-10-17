@@ -3,11 +3,12 @@ cmd_status() {
         invalid_args
     fi
 
+    local users
     printf 'Hostname: %s\n' "$(hostname)"
     printf 'Kernel: %s\n' "$(uname -s)"
     printf 'Architecture: %s\n' "$(uname -m)"
     printf 'Uptime: %s\n' "$(uptime -p)"
-    local users=$(who -q)
+    users=$(who -q)
     users="${users%%$'\n'*}"
     printf 'Users: %s\n' "$users"
     return "$EXIT_OK"

@@ -3,7 +3,7 @@ cmd_metrics() {
         invalid_args
     fi
 
-    local relative_used status status_code
+    local relative_used status status_code mem_total mem_available mem_used usage
     local overall_status=0
     read -r load_1min load_5min load_15min process_counts _ < /proc/loadavg
     printf 'Load Average:\n'
@@ -13,10 +13,10 @@ cmd_metrics() {
     printf "$fmt" '5 min' "$load_5min"
     printf "$fmt" '15 min' "$load_15min"
 
-    local mem_total=$(awk '$1 == "MemTotal:" {print $2 / 1048576}' /proc/meminfo)
-    local mem_available=$(awk '$1 == "MemAvailable:" {print $2 / 1048576}' /proc/meminfo)
-    local mem_used=$(awk -v total="$mem_total" -v available="$mem_available" 'BEGIN {print total - available}')
-    local usage=$(awk -v used="$mem_used" -v total="$mem_total" 'BEGIN {print 100 * used / total}')
+    mem_total=$(awk '$1 == "MemTotal:" {print $2 / 1048576}' /proc/meminfo)
+    mem_available=$(awk '$1 == "MemAvailable:" {print $2 / 1048576}' /proc/meminfo)
+    mem_used=$(awk -v total="$mem_total" -v available="$mem_available" 'BEGIN {print total - available}')
+    usage=$(awk -v used="$mem_used" -v total="$mem_total" 'BEGIN {print 100 * used / total}')
     printf 'Memory:\n'
     fmt='  %-10s %-10s\n'
     printf "$fmt" 'Total' "$(printf '%.2f GiB' "$mem_total")"

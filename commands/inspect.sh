@@ -3,7 +3,7 @@ cmd_inspect() {
         invalid_args
     fi
 
-    local ppid real_uid main_mem vir_mem threads status
+    local ppid real_uid main_mem vir_mem threads status user cmd cwd
     local pid=$1
     if [[ ! "$pid" =~ ^[0-9]+$ ]] || [[ "$pid" == 0 ]]; then
         apoptose "Invalid PID: $pid"
@@ -29,18 +29,18 @@ cmd_inspect() {
         done < "$proc_path/status"
     fi
 
-    local user=$(id -nu "$real_uid")
+    user=$(id -nu "$real_uid")
 
     if [[ ! -r "$proc_path/cmdline" ]]; then
         apoptose "PID $pid ended while being inspected"
     else
-        local cmd=$(tr '\0' ' ' < "$proc_path/cmdline")
+        cmd=$(tr '\0' ' ' < "$proc_path/cmdline")
     fi
 
     if [[ ! -r "$proc_path/cwd" ]]; then
         apoptose "PID $pid ended while being inspected"
     else
-        local cwd=$(readlink "$proc_path/cwd")
+        cwd=$(readlink "$proc_path/cwd")
     fi
     
     local files=("$proc_path"/fd/*)
