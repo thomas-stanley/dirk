@@ -1,0 +1,54 @@
+#!/usr/bin/env bash
+set -Eeuo pipefail
+
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+PROJECT_ROOT="$(dirname "$SCRIPT_DIR")"
+NAME=$(basename "$0")
+
+source "$PROJECT_ROOT/lib/common.sh"
+
+if [[ $# -eq 0 ]]; then
+    apoptose "No subcommand specified. Try '$NAME help' for usage information."
+fi
+
+subcommand="${1:-}"
+shift || true
+
+
+case "$subcommand" in
+    scan)
+        source "$PROJECT_ROOT/commands/scan.sh"
+        cmd_scan "$@"
+        ;;
+    status)
+        source "$PROJECT_ROOT/commands/status.sh"
+        cmd_status "$@"
+        ;;
+    metrics)
+        source "$PROJECT_ROOT/commands/metrics.sh"
+        cmd_metrics "$@"
+        ;;
+    processes)
+        source "$PROJECT_ROOT/commands/processes.sh"
+        cmd_processes "$@"
+        ;;
+    inspect)
+        source "$PROJECT_ROOT/commands/inspect.sh"
+        cmd_inspect "$@"
+        ;;
+    network)
+        source "$PROJECT_ROOT/commands/network.sh"
+        cmd_network "$@"
+        ;;
+    version)
+        source "$PROJECT_ROOT/commands/version.sh"
+        cmd_version "$@"
+        ;;
+    help)
+        source "$PROJECT_ROOT/commands/help.sh"
+        cmd_help "$@"
+        ;;
+    *)
+        apoptose "Invalid command: $subcommand. Try '$NAME help' for usage information."
+        ;;
+esac
