@@ -26,6 +26,7 @@ case "$subcommand" in
         ;;
     metrics)
         source "$PROJECT_ROOT/commands/metrics.sh"
+        cmd_metrics "$@"
         ;;
     processes)
         .
