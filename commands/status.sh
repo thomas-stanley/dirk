@@ -7,7 +7,7 @@ cmd_status() {
     printf 'Kernel: %s\n' "$(uname -s)"
     printf 'Architecture: %s\n' "$(uname -m)"
     printf 'Uptime: %s\n' "$(uptime -p)"
-    users=$(who -q)
+    local users=$(who -q)
     users="${users%%$'\n'*}"
     printf 'Users: %s\n' "$users"
     return "$EXIT_OK"
