@@ -47,6 +47,6 @@ case "$subcommand" in
         .
         ;;
     *)
-        .
+        apoptose "Invalid command: $subcommand. Try '$NAME help' for usage information."
         ;;
 esac
