@@ -33,7 +33,8 @@ case "$subcommand" in
         cmd_processes "$@"
         ;;
     inspect)
-        .
+        source "$PROJECT_ROOT/commands/inspect.sh"
+        cmd_inspect "$@"
         ;;
     network)
         .
