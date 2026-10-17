@@ -40,7 +40,8 @@ case "$subcommand" in
         .
         ;;
     version)
-        .
+        source "$PROJECT_ROOT/commands/version.sh"
+        cmd_version "$@"
         ;;
     help)
         .
