@@ -3,6 +3,7 @@ cmd_scan() {
         invalid_args
     fi
 
+    local score cpu_level trunc_cpu mem_level trunc_mem root unusual_path path
     local cpu_warn_thresh=25
     local cpu_crit_thresh=50
     local mem_warn_thresh=10
@@ -18,8 +19,8 @@ cmd_scan() {
         score=0
 
         # cpu check
-        local cpu_level=0
-        local trunc_cpu="${cpu%.*}"
+        cpu_level=0
+        trunc_cpu="${cpu%.*}"
         if [[ "$trunc_cpu" -gt "$cpu_crit_thresh" ]]; then
             cpu_level=2
             ((score+=cpu_level))
@@ -29,8 +30,8 @@ cmd_scan() {
         fi
 
         # mem check
-        local mem_level=0
-        local trunc_mem="${mem%.*}"
+        mem_level=0
+        trunc_mem="${mem%.*}"
         if [[ "$trunc_mem" -gt "$mem_crit_thresh" ]]; then
             mem_level=2
             ((score+=mem_level))
@@ -40,19 +41,19 @@ cmd_scan() {
         fi
 
         # root user check
-        local root=0
+        root=0
         if [[ "$uid" -eq 0 ]]; then
             root=1
             ((score+=1))
         fi
 
         # unusual path check
-        local unusual_path=0
+        unusual_path=0
         if [[ ! -r "/proc/$pid/exe" ]]; then
             continue
         fi
 
-        local path=$(readlink "/proc/$pid/exe")
+        path=$(readlink "/proc/$pid/exe")
         # TODO: Add different cases for different levels of suspicious file paths
         case "$path" in
             /tmp/*|/var/tmp/*|/dev/shm/*)
